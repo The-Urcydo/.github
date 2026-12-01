@@ -17,14 +17,17 @@ The accounts keep organization owner roles because each machine needs to create 
 
 ## Review rule
 
-Accounts used to drive unattended agent sessions never approve a pull request and never merge directly. The repository's ruleset, CODEOWNERS, required checks, and no-bypass rule are the review controls. A code-owner approval must come from an eligible owner account different from the author.
+Accounts used to drive unattended agent sessions never approve a pull request. The repository's ruleset, CODEOWNERS where the repository uses it, required checks, and no-bypass rule are the review controls. Where a repository still requires a Code Owner approval, it must come from an eligible owner account different from the author.
 
-An unattended session may execute a merge only when the human has already approved that exact head in person. The only such path is repository-specific: under [ROAT ADR 0015](https://github.com/The-Urcydo/Role-Oriented-Agent-Template/blob/main/docs/decisions/0015-delegate-merges-under-a-guard.md), ROAT's orchestrator may press merge through ROAT's own guard, which verifies the in-person approval, the reviewed head and files, mergeability, and checks before merging under ROAT's rules. This is an expressly authorized, ROAT-only merge execution; it grants no organization-wide delegation, gives agent accounts no approval power, and creates no exception for any other repository.
+An unattended session may merge only when the repository's own decision record, accepted under that repository's rules, authorizes it, the merge is pinned to the reviewed head, and the repository's required checks and review status are green. The organization does not grant a general merge delegation: each repository that allows agent merges names its guard and its gate in its own rules. No agent merges outside the repository's named guard.
+
+ROAT is the first such repository. Under [ROAT ADR 0017](https://github.com/The-Urcydo/Role-Oriented-Agent-Template/blob/main/docs/decisions/0017-agent-review-replaces-owner-approval.md), its merge gate is `ci-gate` plus an `agent-review` commit status on the exact head, with zero required approvals and only same-repository branches eligible. `agent-review` is a commit status, not a GitHub approval, and grants no approval power. ROAT's orchestrator presses merge through ROAT's guard, which checks the reviewed head and files, both gates, mergeability and checks. This grants no approval power to agent accounts and creates no exception for any other repository. The owner's accounts cannot distinguish builder from reviewer, so independence rests on the vendor/model and session recorded in the status, not on the login.
 
 ## Where the rules live
 
 - Repository-specific rules: the repository's `AGENTS.md`, `CONTRIBUTING.md`, and decision records.
 - The access decision: [ROAT ADR 0013](https://github.com/The-Urcydo/Role-Oriented-Agent-Template/blob/main/docs/decisions/0013-single-owner-organization-access.md).
+- The merge decision: [ROAT ADR 0017](https://github.com/The-Urcydo/Role-Oriented-Agent-Template/blob/main/docs/decisions/0017-agent-review-replaces-owner-approval.md).
 - Security: GitHub private vulnerability reporting on the affected repository.
 - Conduct: the repository's code of conduct and its private channel form.
 
